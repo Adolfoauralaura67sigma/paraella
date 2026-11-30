@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- ✏️ CAMBIA AQUÍ el título que aparece en la pestaña del navegador -->
+<title>Un regalito para ti 💙</title>
+
+<!-- Tipografías (necesitan internet; si no hay, se usa una letra parecida) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   🎨 COLORES — cambia estos valores para ajustar toda la paleta
+   ============================================================ */
+:root {
+  --miku: #39c5bb;        /* turquesa Miku */
+  --miku-oscuro: #1f8f95; /* turquesa fuerte (botones, títulos) */
+  --tinta: #17525c;       /* color del texto */
+  --cielo: #e6f9fc;       /* fondo claro */
+  --cielo-2: #c4eef5;     /* fondo, segundo tono */
+  --nube: #ffffff;        /* tarjetas */
+  --rosa: #ff8fb8;        /* acento rosa (lazos de Miku) */
+  --rosa-suave: #ffe3ee;
+  --sombra: 0 10px 0 rgba(31, 143, 149, .18);
+  --radio: 26px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Nunito", system-ui, sans-serif;
+  color: var(--tinta);
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% 18%, #ffffffcc 0 60px, transparent 61px),
+    radial-gradient(circle at 88% 78%, #ffffffaa 0 90px, transparent 91px),
+    radial-gradient(circle at 80% 10%, var(--rosa-suave) 0 40px, transparent 41px),
+    linear-gradient(160deg, var(--cielo) 0%, var(--cielo-2) 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, .btn, .tarjeta-titulo { font-family: "Baloo 2", "Nunito", sans-serif; }
+
+/* ---------- Notitas flotando en el fondo ---------- */
+.fondo { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.fondo span {
+  position: absolute; bottom: -3rem; font-size: 1.6rem; opacity: .45;
+  animation: flotar linear infinite;
+}
+@keyframes flotar {
+  to { transform: translateY(-115vh) rotate(25deg); }
+}
+
+/* ---------- Pantallas ---------- */
+.pantalla {
+  position: relative; z-index: 1;
+  display: none;
+  min-height: 100vh;
+  padding: 28px 18px 48px;
+  max-width: 1000px; margin: 0 auto;
+  animation: aparecer .45s ease both;
+}
+.pantalla.activa { display: block; }
+#inicio.activa { display: flex; align-items: center; justify-content: center; }
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(14px) scale(.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- Botones ---------- */
+.btn {
+  border: 0; cursor: pointer;
+  font-size: 1.15rem; font-weight: 800;
+  padding: 12px 30px; border-radius: 999px;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.btn:active { transform: translateY(4px); box-shadow: none !important; }
+.btn:focus-visible, .tarjeta:focus-visible, .cancion button:focus-visible, .cancion a:focus-visible {
+  outline: 3px solid var(--rosa); outline-offset: 3px;
+}
+.btn-si { background: var(--miku); color: #fff; box-shadow: 0 6px 0 var(--miku-oscuro); }
+.btn-no { background: #fff; color: var(--miku-oscuro); box-shadow: 0 6px 0 #a9dfe6; }
+.btn-volver {
+  background: #fff; color: var(--miku-oscuro);
+  font-size: 1rem; padding: 9px 20px;
+  box-shadow: 0 5px 0 #a9dfe6; margin-bottom: 22px;
+}
+
+/* ---------- 1. Pantalla inicial ---------- */
+.caja-inicio {
+  background: var(--nube); border-radius: 36px;
+  padding: 30px 24px 34px; text-align: center;
+  width: 100%; max-width: 460px;
+  box-shadow: var(--sombra);
+  border: 4px solid #fff;
+  outline: 3px dashed #b5e8ee; outline-offset: -14px;
+}
+.miku { width: 150px; height: auto; margin: 0 auto 6px; display: block; animation: saltito 2.2s ease-in-out infinite; }
+@keyframes saltito { 50% { transform: translateY(-8px) rotate(-2deg); } }
+.caja-inicio h1 { font-size: clamp(1.6rem, 6vw, 2.2rem); line-height: 1.15; color: var(--miku-oscuro); min-height: 2.4em; }
+.caja-inicio p { margin: 8px 0 22px; font-weight: 600; }
+.botones { display: flex; gap: 18px; justify-content: center; align-items: center; flex-wrap: wrap; min-height: 90px; }
+
+/* ---------- 2. Menú ---------- */
+.encabezado { text-align: center; margin-bottom: 26px; }
+.encabezado h2 { font-size: clamp(1.8rem, 6vw, 2.6rem); color: var(--miku-oscuro); line-height: 1.1; }
+.encabezado p { font-weight: 600; margin-top: 6px; }
+
+.menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+@media (min-width: 800px) { .menu-grid { grid-template-columns: repeat(3, 1fr); gap: 22px; } }
+@media (max-width: 799px) { .menu-grid .tarjeta:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+
+.tarjeta {
+  background: var(--nube); border: 0; cursor: pointer;
+  border-radius: var(--radio); padding: 22px 12px 20px;
+  text-align: center; color: var(--tinta); font-family: inherit;
+  box-shadow: var(--sombra);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.tarjeta:hover { transform: translateY(-6px) rotate(-1.5deg); }
+.tarjeta:nth-child(even):hover { transform: translateY(-6px) rotate(1.5deg); }
+.tarjeta:active { transform: translateY(6px); box-shadow: none; }
+.tarjeta-icono {
+  width: 74px; height: 74px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 2.2rem;
+  margin: 0 auto 12px; background: var(--cielo);
+}
+.tarjeta:nth-child(even) .tarjeta-icono { background: var(--rosa-suave); }
+.tarjeta-titulo { font-size: 1.2rem; font-weight: 800; color: var(--miku-oscuro); line-height: 1.15; }
+.tarjeta small { display: block; margin-top: 4px; font-size: .88rem; font-weight: 600; opacity: .8; }
+
+/* ---------- Tarjeta 1: frases ---------- */
+.frases-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.frase {
+  background: var(--nube); border-radius: 22px; padding: 18px 14px;
+  text-align: center; font-weight: 800; font-size: 1.02rem; line-height: 1.3;
+  box-shadow: 0 6px 0 rgba(31,143,149,.15);
+  transition: transform .2s ease;
+}
+.frase:nth-child(3n+2) { background: var(--rosa-suave); }
+.frase:nth-child(3n) { background: #d6f5f2; }
+.frase:hover { transform: scale(1.05) rotate(-1deg); }
+.frase span { display: block; font-size: 1.7rem; margin-bottom: 6px; }
+
+/* ---------- Tarjeta 2: la canción ---------- */
+.playlist { display: grid; gap: 20px; }
+@media (min-width: 800px) { .playlist { grid-template-columns: 300px 1fr; align-items: start; } }
+.panel { background: var(--nube); border-radius: var(--radio); padding: 20px; box-shadow: var(--sombra); }
+.portada {
+  width: 100%; aspect-ratio: 1; border-radius: 20px; object-fit: cover; display: block;
+  background: linear-gradient(135deg, var(--miku), #8fe3ee 55%, var(--rosa));
+}
+div.portada { display: grid; place-items: center; font-size: 5rem; }
+.playlist-texto h3 { font-size: 1.4rem; color: var(--miku-oscuro); margin: 14px 0 6px; }
+.playlist-texto p { line-height: 1.6; font-weight: 600; }
+/* Tarjeta de la canción */
+.reproductor {
+  background: linear-gradient(135deg, var(--miku), #7fdfe8);
+  color: #fff; border-radius: 20px; padding: 16px 16px 14px; margin-bottom: 14px;
+}
+.rep-titulo { text-align: center; min-width: 0; }
+.rep-titulo strong { display: block; font-family: "Baloo 2", sans-serif; font-size: 1.2rem; line-height: 1.2; overflow-wrap: anywhere; }
+.rep-titulo em { font-style: normal; font-size: .9rem; opacity: .95; }
+.rep-escuchar {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: fit-content; max-width: 100%; margin: 16px auto 4px; padding: 12px 26px;
+  border-radius: 999px; background: #fff; color: var(--miku-oscuro);
+  font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.1rem; text-decoration: none;
+  box-shadow: 0 5px 0 rgba(23,82,92,.2); transition: transform .15s ease;
+}
+.rep-escuchar:hover { transform: translateY(-2px); }
+.rep-escuchar:active { transform: translateY(4px); box-shadow: none; }
+.rep-escuchar:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.reproductor { padding: 26px 18px 24px; margin-bottom: 0; }
+
+/* ---------- Acomodo para teléfono ---------- */
+body, .pantalla { min-height: 100dvh; }
+@media (max-width: 599px) {
+  .pantalla { padding: 20px 14px 40px; }
+  .fondo span { font-size: 1.25rem; opacity: .3; }
+  .encabezado { margin-bottom: 20px; }
+  .encabezado h2 { font-size: clamp(1.5rem, 7vw, 2rem); text-wrap: balance; }
+  .btn-volver { margin-bottom: 16px; }
+  .caja-inicio { padding: 26px 18px 30px; border-radius: 30px; }
+  .miku { width: 130px; }
+  .botones { gap: 14px; }
+
+  /* Menú: una tarjeta por renglón, con el dibujito a la izquierda */
+  .menu-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .menu-grid .tarjeta:last-child:nth-child(odd) { grid-column: auto; }
+  .tarjeta {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
+    column-gap: 14px; padding: 14px 16px; text-align: left;
+  }
+  .tarjeta-icono { width: 60px; height: 60px; font-size: 1.8rem; margin: 0; grid-row: span 2; }
+  .tarjeta-titulo { font-size: 1.12rem; align-self: end; }
+  .tarjeta small { margin-top: 2px; align-self: start; }
+
+  /* Frases: siempre dos por renglón */
+  .frases-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .frase { padding: 14px 10px; font-size: .95rem; border-radius: 18px; overflow-wrap: anywhere; }
+  .frase span { font-size: 1.5rem; margin-bottom: 4px; }
+
+  /* Canción: portada chiquita junto al texto y el botón a la vista */
+  .playlist { gap: 14px; }
+  .panel { padding: 16px; }
+  .playlist-texto { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 14px; align-items: center; }
+  .playlist-texto #portadaCaja { grid-row: span 2; align-self: start; }
+  .portada { border-radius: 16px; }
+  div.portada { font-size: 2.4rem; }
+  .playlist-texto h3 { font-size: 1.15rem; margin: 0 0 4px; line-height: 1.2; }
+  .playlist-texto p { font-size: .95rem; line-height: 1.5; grid-column: 2; }
+  .reproductor { padding: 22px 14px 20px; }
+  .rep-escuchar { font-size: 1rem; padding: 12px 20px; text-align: center; }
+}
+
+/* ---------- Tarjeta 3: carta ---------- */
+.carta {
+  max-width: 680px; margin: 0 auto;
+  background: #fffefb; border-radius: var(--radio);
+  padding: 34px 26px 38px; box-shadow: var(--sombra);
+  background-image: repeating-linear-gradient(transparent 0 33px, #d9f2f5 33px 35px);
+  line-height: 35px; font-size: 1.08rem;
+}
+@media (min-width: 700px) { .carta { padding: 44px 54px 48px; } }
+@media (max-width: 599px) { .carta { padding: 34px 20px 36px; font-size: 1.02rem; } .carta h3 { font-size: 1.8rem; } }
+.carta h3 { font-family: "Caveat", cursive; font-size: 2rem; line-height: 35px; color: var(--miku-oscuro); margin-bottom: 35px; }
+.carta p { margin-bottom: 35px; }
+.carta .firma { font-family: "Caveat", cursive; font-size: 1.8rem; text-align: right; color: var(--rosa); margin-bottom: 0; white-space: pre-line; }
+
+/* ---------- Confeti al decir que sí ---------- */
+.confeti { position: fixed; top: -2rem; z-index: 10; pointer-events: none; font-size: 1.6rem; animation: caer linear forwards; }
+@keyframes caer { to { transform: translateY(110vh) rotate(360deg); opacity: .6; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="fondo" id="fondo" aria-hidden="true"></div>
+
+<!-- ============================================================
+     1. PANTALLA INICIAL (la pregunta se cambia abajo, en CONFIG)
+     ============================================================ -->
+<main class="pantalla activa" id="inicio">
+  <div class="caja-inicio">
+    <!-- Dibujito de Miku hecho con formas (no necesita imagen).
+         ✏️ Si prefieres una imagen tuya, borra todo el <svg>...</svg>
+         y pon:  <img class="miku" src="ENLACE_DE_TU_IMAGEN" alt="Miku"> -->
+    <svg class="miku" viewBox="0 0 200 190" role="img" aria-label="Miku chibi">
+      <path d="M38 62 C2 78 4 150 30 182 C40 150 38 110 58 82Z" fill="#39c5bb"/>
+      <path d="M162 62 C198 78 196 150 170 182 C160 150 162 110 142 82Z" fill="#39c5bb"/>
+      <circle cx="100" cy="92" r="58" fill="#39c5bb"/>
+      <ellipse cx="100" cy="102" rx="46" ry="42" fill="#ffe9de"/>
+      <path d="M50 96 C48 52 152 52 150 96 C136 78 128 74 118 92 C112 72 92 72 84 92 C76 76 62 80 50 96Z" fill="#39c5bb"/>
+      <rect x="34" y="52" width="20" height="20" rx="5" fill="#ff8fb8"/>
+      <rect x="146" y="52" width="20" height="20" rx="5" fill="#ff8fb8"/>
+      <ellipse cx="80" cy="108" rx="8" ry="10" fill="#1f8f95"/>
+      <ellipse cx="120" cy="108" rx="8" ry="10" fill="#1f8f95"/>
+      <circle cx="83" cy="104" r="3" fill="#fff"/><circle cx="123" cy="104" r="3" fill="#fff"/>
+      <ellipse cx="68" cy="122" rx="8" ry="4.5" fill="#ffb3cc" opacity=".8"/>
+      <ellipse cx="132" cy="122" rx="8" ry="4.5" fill="#ffb3cc" opacity=".8"/>
+      <path d="M92 124 Q100 132 108 124" stroke="#c9566f" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </svg>
+    <h1 id="pregunta"></h1>
+    <p id="subtexto"></p>
+    <div class="botones">
+      <button class="btn btn-si" id="btnSi">Sí 💙</button>
+      <button class="btn btn-no" id="btnNo">No</button>
+    </div>
+  </div>
+</main>
+
+<!-- ============================================================
+     2. MENÚ CON LAS 3 TARJETAS
+     ============================================================ -->
+<section class="pantalla" id="menu">
+  <div class="encabezado">
+    <h2 id="menuTitulo"></h2>
+    <p id="menuSub"></p>
+  </div>
+  <div class="menu-grid">
+    <!-- ✏️ Puedes cambiar el emoji, el título y el textito de cada tarjeta -->
+    <button class="tarjeta" data-ir="frases">
+      <div class="tarjeta-icono">💌</div>
+      <div class="tarjeta-titulo">Cositas lindas</div>
+      <small>Frases para ti</small>
+    </button>
+    <button class="tarjeta" data-ir="playlist">
+      <div class="tarjeta-icono">🎧</div>
+      <div class="tarjeta-titulo">La canción que me recuerda a ti</div>
+      <small>Escúchala conmigo</small>
+    </button>
+    <button class="tarjeta" data-ir="carta">
+      <div class="tarjeta-icono">📝</div>
+      <div class="tarjeta-titulo">Una carta</div>
+      <small>Léela con calma</small>
+    </button>
+  </div>
+</section>
+
+<!-- TARJETA 1: FRASES -->
+<section class="pantalla" id="frases">
+  <button class="btn btn-volver" data-ir="menu">← Volver al menú</button>
+  <div class="encabezado"><h2>Cositas lindas sobre ti 💌</h2></div>
+  <div class="frases-grid" id="frasesGrid"></div>
+</section>
+
+<!-- TARJETA 2: LA CANCIÓN -->
+<section class="pantalla" id="playlist">
+  <button class="btn btn-volver" data-ir="menu">← Volver al menú</button>
+  <div class="encabezado"><h2>La canción que me recuerda a ti 🎧</h2></div>
+  <div class="playlist">
+    <div class="panel playlist-texto">
+      <div id="portadaCaja"></div>
+      <h3 id="playlistTitulo"></h3>
+      <p id="playlistTexto"></p>
+    </div>
+    <div class="panel">
+      <!-- La canción: el botón abre el enlace de CONFIG (el enlace no se ve en la página) -->
+      <div class="reproductor">
+        <div class="rep-titulo">
+          <strong id="repTitulo"></strong>
+          <em id="repArtista"></em>
+        </div>
+        <a class="rep-escuchar" id="repEscuchar" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> Escuchar nuestra canción</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TARJETA 3: CARTA -->
+<section class="pantalla" id="carta">
+  <button class="btn btn-volver" data-ir="menu">← Volver al menú</button>
+  <article class="carta" id="cartaCaja"></article>
+</section>
+
+<script>
+/* ==================================================================
+   ✏️✏️✏️  AQUÍ CAMBIAS TODO EL CONTENIDO  ✏️✏️✏️
+   Solo edita lo que está entre comillas "así".
+   No borres las comillas, las comas ni los corchetes.
+   ================================================================== */
+const CONFIG = {
+
+  /* ---------- 1. PANTALLA INICIAL ---------- */
+  pregunta: "¿Quieres ver tu regalito?",
+  subtexto: "Lo hice con mucho cariño para ti 🎀",
+
+  // Textos que van apareciendo cada vez que le dan a "No".
+  // Puedes agregar o quitar líneas.
+  textosNo: [
+    "¿Segur@? Piénsalo bien 🥺",
+    "Miku se puso triste… 💧",
+    "Ándale, di que sí 🙏",
+    "¡Te equivocaste de botón!",
+    "El botón 'Sí' está más bonito 👀",
+    "No acepto un no por respuesta 😤",
+    "Ok, voy a esperar aquí… 🎵",
+    "¡Porfis, porfis, porfis! 💙"
+  ],
+
+  /* ---------- 2. MENÚ ---------- */
+  menuTitulo: "¡Sabía que dirías que sí! 💙",
+  menuSub: "Toca cada tarjeta para descubrir una sorpresa",
+
+  /* ---------- TARJETA 1: FRASES Y CUMPLIDOS ---------- */
+  // Cada frase lleva un emoji y un texto. Agrega las que quieras.
+  frases: [
+    { emoji: "✨", texto: "Tu sonrisa me arregla el día" },
+    { emoji: "🎀", texto: "Eres la persona más tierna que conozco" },
+    { emoji: "🎵", texto: "Tu risa es mi canción favorita" },
+    { emoji: "🌸", texto: "Contigo todo es más bonito" },
+    { emoji: "💙", texto: "Me encanta cómo eres" },
+    { emoji: "⭐", texto: "Brillas sin darte cuenta" },
+    { emoji: "🥬", texto: "Eres más especial que el puerro de Miku" },
+    { emoji: "🫶", texto: "Gracias por existir" },
+    { emoji: "🌈", texto: "Haces que lo difícil se sienta fácil" },
+    { emoji: "🧸", texto: "Abrazarte es mi lugar seguro" },
+    { emoji: "🎤", texto: "Podría escucharte hablar por horas" },
+    { emoji: "💫", texto: "Eres mi persona favorita" }
+  ],
+
+  /* ---------- TARJETA 2: LA CANCIÓN QUE ME RECUERDA A TI ---------- */
+  // Portada: pega aquí el enlace de una imagen. Si lo dejas vacío "" sale un dibujito.
+  playlistPortada: "",
+  playlistTitulo: "Esta canción eres tú",
+  playlistTexto: "Cada vez que suena pienso en ti. Ponla cuando me extrañes, cuando estés feliz o cuando solo quieras cantar bien fuerte. 💙",
+
+  // La canción:
+  //   titulo / artista → lo que se lee en la página
+  //   enlace → el enlace de la canción (YouTube, Spotify…). No se ve en la página:
+  //            se abre al tocar el botón "Escuchar nuestra canción".
+  cancion: { titulo: "Lo Que Causas en Mí", artista: "Nova Club", enlace: "https://www.youtube.com/watch?v=pYkIGLlIcTg" },
+
+  /* ---------- TARJETA 3: CARTA ---------- */
+  cartaSaludo: "Para ti, con todo mi cariño:",
+  // Cada texto entre comillas es un párrafo. Agrega los que necesites.
+  cartaParrafos: [
+    "No sabía cómo decirte todo lo que siento, así que hice esta página para ti. Cada color, cada dibujito y cada palabra están aquí porque pensé en ti mientras los ponía.",
+    "Gracias por estar, por escucharme, por reírte conmigo de cosas que solo nosotros entendemos y por hacer que los días normales se sientan especiales. Contigo hasta lo más sencillo se vuelve un recuerdo bonito.",
+    "Me encanta tu forma de ver el mundo, lo mucho que te emocionas por las cosas que te gustan y lo fuerte que eres aunque a veces no lo notes. Quiero que sepas que estoy muy orgullos@ de ti.",
+    "Ojalá cada vez que abras esta página te acuerdes de lo mucho que te quiero. Y si algún día estás triste, vuelve aquí: Miku y yo te vamos a estar esperando.",
+    "Este es solo un regalito pequeño, pero lo hice con el corazón entero."
+  ],
+  cartaFirma: "Con amor,\nAdolfo 67 sigma 💙"
+};
+/* ==================================================================
+   FIN DE LO QUE SE EDITA. De aquí para abajo es el funcionamiento.
+   ================================================================== */
+
+const $ = (id) => document.getElementById(id);
+function crear(etiqueta, clase, texto) {
+  const el = document.createElement(etiqueta);
+  if (clase) el.className = clase;
+  if (texto !== undefined) el.textContent = texto;
+  return el;
+}
+
+/* ---- Cambiar de pantalla ---- */
+function mostrar(id) {
+  document.querySelectorAll(".pantalla").forEach(p => p.classList.toggle("activa", p.id === id));
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("[data-ir]").forEach(b => b.addEventListener("click", () => mostrar(b.dataset.ir)));
+
+/* ---- Fondo con notitas ---- */
+["🎵", "💙", "🎶", "✨", "🎀", "🥬", "🎵", "💫", "🎶", "💙"].forEach((e, i) => {
+  const s = crear("span", "", e);
+  s.style.left = (i * 10 + 3) + "%";
+  s.style.animationDuration = (14 + (i * 3) % 11) + "s";
+  s.style.animationDelay = (-i * 2.3) + "s";
+  $("fondo").appendChild(s);
+});
+
+/* ---- 1. Pantalla inicial ---- */
+$("pregunta").textContent = CONFIG.pregunta;
+$("subtexto").textContent = CONFIG.subtexto;
+let vecesNo = 0;
+$("btnNo").addEventListener("click", () => {
+  const textos = CONFIG.textosNo;
+  $("pregunta").textContent = textos[vecesNo % textos.length];
+  vecesNo++;
+  // El "Sí" crece y el "No" se encoge y se mueve un poquito
+  const crece = Math.min(1 + vecesNo * 0.14, 1.9);
+  const encoge = Math.max(1 - vecesNo * 0.07, 0.6);
+  const dx = (Math.random() * 30 - 15), dy = (Math.random() * 16 - 8);
+  $("btnSi").style.transform = "scale(" + crece + ")";
+  $("btnSi").style.margin = "0 " + (crece - 1) * 40 + "px";
+  $("btnNo").style.transform = "translate(" + dx + "px," + dy + "px) scale(" + encoge + ")";
+});
+$("btnSi").addEventListener("click", () => {
+  lanzarConfeti();
+  mostrar("menu");
+});
+function lanzarConfeti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const emojis = ["💙", "🎵", "✨", "🎀", "🎶", "🥬"];
+  for (let i = 0; i < 36; i++) {
+    const c = crear("span", "confeti", emojis[i % emojis.length]);
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.animationDuration = (2 + Math.random() * 2.5) + "s";
+    c.style.animationDelay = Math.random() * 0.8 + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 5500);
+  }
+}
+
+/* ---- 2. Menú ---- */
+$("menuTitulo").textContent = CONFIG.menuTitulo;
+$("menuSub").textContent = CONFIG.menuSub;
+
+/* ---- Tarjeta 1: frases ---- */
+CONFIG.frases.forEach(f => {
+  const d = crear("div", "frase");
+  d.appendChild(crear("span", "", f.emoji));
+  d.appendChild(document.createTextNode(f.texto));
+  $("frasesGrid").appendChild(d);
+});
+
+/* ---- Tarjeta 2: playlist ---- */
+if (CONFIG.playlistPortada) {
+  const img = crear("img", "portada");
+  img.src = CONFIG.playlistPortada; img.alt = "Portada de la canción";
+  $("portadaCaja").appendChild(img);
+} else {
+  $("portadaCaja").appendChild(crear("div", "portada", "🎧"));
+}
+$("playlistTitulo").textContent = CONFIG.playlistTitulo;
+$("playlistTexto").textContent = CONFIG.playlistTexto;
+
+$("repTitulo").textContent = CONFIG.cancion.titulo;
+$("repArtista").textContent = CONFIG.cancion.artista;
+$("repEscuchar").href = CONFIG.cancion.enlace;
+
+/* ---- Tarjeta 3: carta ---- */
+$("cartaCaja").appendChild(crear("h3", "", CONFIG.cartaSaludo));
+CONFIG.cartaParrafos.forEach(p => $("cartaCaja").appendChild(crear("p", "", p)));
+$("cartaCaja").appendChild(crear("p", "firma", CONFIG.cartaFirma));
+</script>
+</body>
+</html>
